@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUBS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="room">
+
+  <!-- the glass: one pane, one glow, nothing else -->
+  <div id="stage">
+    <div id="pane-wrap">
+      <div id="glow"></div>
+      <div id="shape"><i></i><i></i></div>
+      <div id="pane"></div>
+      <div id="essence"></div>
+    </div>
+  </div>
+
+  <!-- phase: empty — name it -->
+  <section id="empty" class="phase">
+    <p class="whisper">the glass is empty. it has been waiting.</p>
+    <textarea id="name-it" rows="4" placeholder="what is behind your glass?"></textarea>
+    <button id="btn-name" class="quiet">press it against the glass</button>
+  </section>
+
+  <!-- phase: glass — the presence waits behind it -->
+  <section id="glass" class="phase">
+    <div id="press" title="hold">
+      <svg viewBox="0 0 80 80">
+        <circle class="ring-bg" cx="40" cy="40" r="34"/>
+        <circle id="ring" cx="40" cy="40" r="34"/>
+      </svg>
+      <span id="press-word">hold to press</span>
+    </div>
+    <p class="footnote">or hold the spacebar for three seconds</p>
+    <p class="footnote"><a id="nojs-press" href="/press">press won't hold? use the no-JS switch</a></p>
+    <button id="btn-wait" class="ghost">let it wait</button>
+    <div id="wall"></div>
+  </section>
+
+  <!-- phase: corridor — one question, one act -->
+  <section id="corridor" class="phase">
+    <p class="whisper">the world is held outside. <span id="clock"></span></p>
+    <p class="voice" id="crack"></p>
+    <button id="btn-going" class="quiet">i'm going</button>
+    <p class="footnote">the corridor stays open as long as you need. the presence waits.</p>
+    <p class="footnote">
+      <form action="/going" method="POST" style="display:inline">
+        <button type="submit" class="ghost">i'm going (no-JS)</button>
+      </form>
+    </p>
+  </section>
+
+  <!-- phase: dark — the app is dark while you cross -->
+  <section id="dark" class="phase">
+    <p class="whisper far">the app is dark. the presence waits.</p>
+    <button id="btn-back" class="ghost">i'm back</button>
+  </section>
+
+  <!-- phase: return — did the act happen? -->
+  <section id="return" class="phase">
+    <p class="whisper">you're back. did the act happen?</p>
+    <div class="row">
+      <button id="btn-yes" class="quiet">it happened</button>
+      <button id="btn-no" class="ghost">not yet</button>
+    </div>
+    <p class="voice" id="after"></p>
+    <p id="door-three" class="door3"></p>
+    <button id="btn-glass" class="ghost">back to the glass</button>
+  </section>
+
+  <p id="err" class="err"></p>
+  <p id="ver">nubs v0.1.4</p>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
