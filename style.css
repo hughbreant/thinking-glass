@@ -1,0 +1,194 @@
+/* NUBS v0.1 — "a lit room seen through frosted glass at night."
+   The look is meant to be argued with. Everything visual lives here.
+   Glass thickness is honest: thick = heavy blur, dim glow. thin = sharp, bright,
+   and only then does a silhouette almost resolve. */
+
+:root {
+  --ink: #0d0e11;
+  --ink2: #121318;
+  --text: #cfc9bd;
+  --faint: #6d675c;
+  --amber: 233, 176, 102;      /* the warmth on the other side */
+  --line: rgba(255, 255, 255, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background:
+    radial-gradient(1200px 800px at 50% 40%, var(--ink2), var(--ink) 70%);
+  color: var(--text);
+  font: 16px/1.6 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  overflow: hidden;
+}
+
+#room {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px;
+}
+
+/* ------------------------------------------------ the glass and its light */
+
+#stage { display: flex; justify-content: center; }
+
+#pane-wrap { position: relative; width: 300px; height: 400px; }
+
+/* the warmth on the other side. it breathes. */
+#glow {
+  position: absolute; inset: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      rgba(var(--amber), 0.55), rgba(var(--amber), 0.12) 55%, transparent 72%);
+  filter: blur(18px);
+  animation: breathe 7s ease-in-out infinite;
+  transition: opacity 1.2s ease;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1);    opacity: 0.75; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+
+/* a silhouette, only at thin */
+#shape { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+#shape i {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  background: rgba(255, 240, 220, 0.16); filter: blur(12px); border-radius: 50%;
+}
+#shape i:first-child  { top: 64px;  width: 84px; height: 96px; }
+#shape i:last-child   { top: 168px; width: 190px; height: 170px; border-radius: 40% 40% 50% 50%; }
+
+/* the pane. thickness lives in --blur and the glow's opacity. */
+#pane {
+  position: absolute; inset: 0;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  backdrop-filter: blur(var(--blur, 14px)) saturate(1.05);
+  -webkit-backdrop-filter: blur(var(--blur, 14px)) saturate(1.05);
+  box-shadow:
+    inset 0 0 40px rgba(255, 255, 255, 0.03),
+    0 30px 60px rgba(0, 0, 0, 0.45);
+  transition: backdrop-filter 1.2s ease, -webkit-backdrop-filter 1.2s ease;
+}
+#pane::after {           /* the sheen of thick liquid glass */
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(115deg,
+      transparent 38%, rgba(255, 255, 255, 0.05) 45%, transparent 53%);
+}
+
+#pane-wrap[data-thin="thick"]    { --blur: 16px; }  #pane-wrap[data-thin="thick"]    #glow { opacity: 0.45; }
+#pane-wrap[data-thin="thinning"] { --blur: 9px;  }  #pane-wrap[data-thin="thinning"] #glow { opacity: 0.75; }
+#pane-wrap[data-thin="thin"]     { --blur: 4px;  }  #pane-wrap[data-thin="thin"]     #glow { opacity: 1; }
+#pane-wrap[data-thin="thin"] #shape { opacity: 1; }
+
+/* the presence speaks from below the pane, never on it */
+#essence {
+  position: absolute; left: 50%; bottom: -84px; transform: translateX(-50%);
+  width: 340px; max-width: 84vw;
+  text-align: center; font-size: 14.5px; color: var(--faint);
+  font-style: italic;
+  pointer-events: none;
+}
+
+#pane-wrap.rippling #pane { animation: ripple 1.1s ease; }
+@keyframes ripple {
+  0%   { box-shadow: 0 30px 60px rgba(0,0,0,.45); filter: brightness(1); }
+  35%  { filter: brightness(1.5); box-shadow: 0 0 70px rgba(var(--amber), .25); }
+  100% { filter: brightness(1); }
+}
+
+/* ------------------------------------------------------------ the phases */
+
+.phase { display: none; flex-direction: column; align-items: center; gap: 18px; }
+.phase.on { display: flex; }
+
+textarea, button { font: inherit; color: var(--text); }
+
+#name-it {
+  width: 340px; max-width: 84vw; min-height: 96px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 16px; resize: vertical; outline: none;
+}
+#name-it:focus { border-color: rgba(var(--amber), 0.35); }
+#name-it::placeholder { color: var(--faint); font-style: italic; }
+
+button {
+  background: none; border: 1px solid var(--line); border-radius: 999px;
+  padding: 9px 22px; cursor: pointer; transition: border-color .3s, color .3s;
+}
+button.quiet:hover { border-color: rgba(var(--amber), 0.45); color: #e8ddc8; }
+button.ghost { border: none; color: var(--faint); font-size: 13px; padding: 6px 10px; }
+button.ghost:hover { color: var(--text); }
+button:disabled { opacity: 0.4; cursor: default; }
+
+/* the switch: hold to press */
+#press {
+  position: relative; z-index: 5; width: 80px; height: 80px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+#press svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#press circle { fill: none; stroke-width: 5; }
+#press .ring-bg { stroke: rgba(255, 255, 255, 0.08); }
+#press #ring {
+  stroke: rgb(var(--amber)); stroke-linecap: round;
+  stroke-dasharray: 213.6; stroke-dashoffset: 213.6;
+  transform: rotate(-90deg); transform-origin: center;
+}
+#press span { font-size: 12px; color: var(--faint); letter-spacing: 0.04em; text-align: center; width: 110px; }
+
+/* the wall of waiting shapes */
+#wall { display: flex; gap: 10px; min-height: 26px; flex-wrap: wrap; justify-content: center; max-width: 480px; }
+#wall .wshape {
+  border-radius: 999px; padding: 3px 14px; font-size: 12px;
+  color: rgba(207, 201, 189, 0.4); border: 1px solid rgba(255, 255, 255, 0.05);
+  filter: blur(0.4px); cursor: pointer;
+}
+#wall .wshape:hover { filter: none; color: var(--text); }
+
+/* quiet words */
+.whisper { color: var(--faint); font-size: 14px; text-align: center; }
+.whisper.far { opacity: 0.5; }
+.footnote { color: var(--faint); font-size: 12px; opacity: 0.7; }
+.voice {
+  max-width: 460px; text-align: center; font-size: 19px; line-height: 1.55;
+  color: #e4dcc9; font-style: italic; padding: 0 8px;
+}
+.row { display: flex; gap: 14px; }
+.door3 { max-width: 420px; text-align: center; color: rgba(var(--amber), 0.75); font-size: 13.5px; font-style: italic; }
+.err {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  max-width: 84vw; text-align: center;
+  color: #d67c66; font-size: 14px;
+  background: rgba(22, 13, 10, 0.88);
+  border: 1px solid rgba(214, 124, 102, 0.35);
+  border-radius: 999px; padding: 8px 18px;
+}
+
+/* forming state: the glass shimmers while the presence arrives */
+#stage.arriving #glow { animation: breathe 1.6s ease-in-out infinite; }
+#stage.arriving #pane { animation: ripple 1.6s ease-in-out infinite; }
+
+/* version stamp + no-JS link */
+#ver {
+  position: fixed; top: 14px; right: 18px;
+  font-size: 11px; color: rgba(255, 255, 255, 0.14);
+  letter-spacing: 0.06em;
+}
+#glass a { color: var(--faint); font-size: 12px; text-decoration: none; }
+#glass a:hover { color: var(--text); }
+
+/* dark while you cross */
+body.dark { background: #000; }
+body.dark #stage, body.dark #room > .phase:not(.on) { display: none; }
+body.dark #room { gap: 40px; }
