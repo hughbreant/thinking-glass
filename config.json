@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5:7b-instruct-q4_K_M",
+  "ollama_url": "http://localhost:11434",
+  "port": 8787,
+  "corridor_minutes": 20,
+  "press_ms": 3000,
+  "temperature": 0.8
+}
